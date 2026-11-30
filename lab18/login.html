@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+
+    <input type="email" id="email">
+    <input type="password" id="password">
+    <button id="login">Login</button>
+    <p id="message"></p>
+
+    <!-- Connects to Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+
+    <!-- Accesses the database -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+
+    <!-- Handles user login -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+
+    <script>
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyCvjOxINIhjU0zQIF8vhV4OAXuGn94kFYg",
+            authDomain: "studentdatabase-34193.firebaseapp.com",
+            projectId: "studentdatabase-34193",
+            storageBucket: "studentdatabase-34193.firebasestorage.app",
+            messagingSenderId: "1074159969530",
+            appId: "1:1074159969530:web:a74b3383591f9743c91543"
+        };
+
+        // Connect to Firebase
+        firebase.initializeApp(firebaseConfig);
+
+        // Connect to Authentication
+        const auth = firebase.auth();
+
+        // Connect to database
+        const db = firebase.firestore();
+
+        // Get HTML elements
+        const email = document.getElementById('email');
+        const password = document.getElementById('password');
+        const log = document.getElementById('login');
+        const message = document.getElementById('message');
+
+        // Login event listener
+        log.addEventListener('click', async function () {
+            try {
+                const cred = await auth.signInWithEmailAndPassword(
+                    email.value.trim(), password.value);
+
+                const uid = cred.user.uid;
+
+                // Get user role
+                const userDoc = await db.collection("users").doc(uid).get();
+                const role = userDoc.data().role;
+
+                // Open the right page for the role
+                if (role === "faculty") {
+                    window.location.href = "faculty.html";
+                } else {
+                    window.location.href = "student.html";
+                }
+
+            } catch (error) {
+                console.error(error);
+                message.textContent = "Login failed. Check your details.";
+            }
+        });
+    </script>
+
+</body>
+</html>
